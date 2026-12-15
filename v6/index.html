@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FENER, version jouable</title>
+<meta name="claude:search" content="Version jouable dans le navigateur d'un jeu mobile de puzzle de lumière : on tourne des miroirs pour guider le faisceau d'un phare jusqu'aux bateaux, la nuit en mer. Écran portrait centré sur fond sombre, avec une barre de chargement au démarrage. 25 niveaux, carte des niveaux, brume et tempête.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05080f;color:#e9ecf2;font:15px/1.5 system-ui,-apple-system,sans-serif;overflow:hidden}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame{position:relative;height:100%;aspect-ratio:390/844;max-width:100%;max-height:100%;background:#0a1322;overflow:hidden}
+@media(min-width:520px){#frame{height:min(100%,920px);border-radius:28px;box-shadow:0 0 0 1px #1d2a40,0 30px 80px #000}}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:18px;text-align:center;background:#0a1322;transition:opacity .5s}
+#load h1{font:400 44px/1 Georgia,serif;letter-spacing:6px;margin:0}
+#bar{width:200px;height:4px;border-radius:2px;background:#1d2a40;overflow:hidden;margin:0 auto}
+#fill{height:100%;width:0;background:#ffb547;transition:width .2s}
+#msg{color:#9aa6ba;font-size:14px;max-width:280px}
+</style>
+</head>
+<body>
+<main>
+  <div id="frame">
+    <canvas id="game" tabindex="-1"></canvas>
+    <div id="load">
+      <h1>FENER</h1>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="msg">Chargement du jeu…</div>
+    </div>
+  </div>
+</main>
+<script src="Build/web.loader.js"></script>
+<script>
+{
+const canvas=document.getElementById('game'),fill=document.getElementById('fill'),msg=document.getElementById('msg'),load=document.getElementById('load');
+const cfg={
+  dataUrl:'Build/web.data',
+  frameworkUrl:'Build/web.framework.js',
+  codeUrl:'Build/web.wasm',
+  streamingAssetsUrl:'StreamingAssets',
+  companyName:'Fener',productName:'Fener',productVersion:'0.1',
+  devicePixelRatio:Math.min(2,window.devicePixelRatio||1),
+  showBanner:(text,type)=>{if(type==='error')msg.textContent=text}
+};
+if(typeof createUnityInstance!=='function'){
+  msg.textContent='Le jeu n\'a pas pu se charger.';
+}else{
+  createUnityInstance(canvas,cfg,p=>{fill.style.width=Math.round(p*100)+'%';msg.textContent=p<.9?'Chargement du jeu… '+Math.round(p*100)+' %':'Préparation…'})
+  .then(()=>{load.style.opacity=0;setTimeout(()=>load.remove(),600);canvas.focus()})
+  .catch(e=>{msg.textContent='Le jeu n\'a pas pu démarrer sur ce navigateur ('+String(e).slice(0,120)+'). Essaie Chrome, Safari ou Firefox à jour.'});
+}
+}
+</script>
+</body>
+</html>
